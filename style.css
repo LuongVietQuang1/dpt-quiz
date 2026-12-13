@@ -187,3 +187,4 @@ table.t th{font-size:.8rem;text-transform:uppercase;color:var(--muted)}
 .range-box{margin-top:16px;padding:14px;border:1.5px dashed var(--line);border-radius:12px;background:var(--bg)}
 .range-box .num{width:80px}
 .tab.sm{padding:4px 10px;font-size:.82rem}
+.qimg{min-height:40px}

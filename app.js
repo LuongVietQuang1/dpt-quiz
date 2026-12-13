@@ -308,7 +308,7 @@
           <button class="star ${flags.has(q.id) ? "on" : ""}" data-action="flag" title="Đánh dấu để ôn lại (phím F)">${flags.has(q.id) ? "★" : "☆"}</button></div>
         <div class="bar"><i style="width:${pctOf(answered, total)}%"></i></div>
         <div class="qtext" style="margin-top:16px">${esc(q.q)}</div>
-        ${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="Hình minh họa cho câu hỏi">` : ""}
+        ${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="Hình minh họa cho câu hỏi" onerror="imgFail(this)">` : ""}
         <div class="hint">${typeHint[q.type]}</div>
         <div id="inputs">${inputHtml(q, r, a, locked)}</div>
         <div id="fb">${fb}</div>
@@ -384,7 +384,7 @@
       const hist = session.rounds.filter((x) => x.submitted && x.qids.includes(id)).map((x) => { const t = statusOf(x, id); return `<span class="pill ${t === "ok" ? "ok" : t === "bad" ? "bad" : "warn"}">Vòng ${x.n}: ${t === "ok" ? "✓ đúng" : t === "bad" ? "✗ sai" : "bỏ trống"}</span>`; }).join("");
       const canOverride = q.type === "text" && s === "bad";
       return `<article class="card rcard ${s}"><div class="qhead"><div class="row"><span class="pill gray">#${idx}</span><span class="pill">STT ${sttOf[id]}</span><span class="pill ${s === "ok" ? "ok" : s === "bad" ? "bad" : "warn"}">${s === "ok" ? "✓ Đúng" : s === "bad" ? "✗ Sai" : "Bỏ trống"}</span><span class="pill gray">${esc(q.label)}</span><span class="pill gray">${esc(q.topic)}</span>${r.overrides[id] ? `<span class="pill">tự chấm đúng</span>` : ""}</div><button class="star ${flags.has(id) ? "on" : ""}" data-action="flag-id" data-id="${id}" title="Đánh dấu để ôn lại">${flags.has(id) ? "★" : "☆"}</button></div>
-        <div class="qtext">${esc(q.q)}</div>${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="">` : ""}
+        <div class="qtext">${esc(q.q)}</div>${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="" onerror="imgFail(this)">` : ""}
         ${answerView(q, r.answers[id] === undefined ? null : r.answers[id], r.orders[id])}${noteHtml(q)}
         ${canOverride ? `<div style="margin-top:10px"><button class="btn sm" data-action="override" data-id="${id}">Mình trả lời đúng ý — tính là đúng</button></div>` : ""}
         ${hist ? `<div class="attempts">${hist}</div>` : ""}</article>`;
@@ -409,7 +409,7 @@
         <label class="choice ${study.flagged ? "on" : ""}"><input type="checkbox" id="sflag" ${study.flagged ? "checked" : ""}>★ Chỉ câu đánh dấu</label>
         <label class="choice ${study.hide ? "on" : ""}"><input type="checkbox" id="shide" ${study.hide ? "checked" : ""}>Che đáp án (bấm để hiện)</label></div>
       ${list.map((q, i) => `<article class="card rcard"><div class="qhead"><div class="row"><span class="pill">STT ${sttOf[q.id]}</span><span class="pill gray">${esc(q.label)}</span><span class="pill gray">${esc(q.topic)}</span>${q.d ? `<span class="pill warn">đáp án tự suy ra</span>` : ""}</div><button class="star ${flags.has(q.id) ? "on" : ""}" data-action="flag-id" data-id="${q.id}">${flags.has(q.id) ? "★" : "☆"}</button></div>
-        <div class="qtext">${esc(q.q)}</div>${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="">` : ""}
+        <div class="qtext">${esc(q.q)}</div>${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="" onerror="imgFail(this)">` : ""}
         <div class="${study.hide ? "cover" : ""}" ${study.hide ? 'data-action="reveal" title="Bấm để hiện đáp án"' : ""}>${answerView(q, undefined)}${noteHtml(q)}</div></article>`).join("") || `<div class="card empty">Không tìm thấy câu nào.</div>`}
     </div>`;
   }
@@ -572,6 +572,9 @@
   document.documentElement.dataset.theme = LS.get("theme", window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   // bỏ qua phiên cũ nếu có id câu hỏi không còn tồn tại
   if (session && session.rounds.some((r) => r.qids.some((id) => !byId[id]))) { session = null; LS.del("session"); }
+  // tải trước toàn bộ hình để lúc làm bài hiện ngay, không bị trống
+  Qs.forEach((q) => { if (q.img) new Image().src = q.img; });
+  window.imgFail = (el) => { el.outerHTML = `<div class="note">Không tải được hình (${esc(el.getAttribute("src"))}). Thử tải lại trang (Ctrl+F5).</div>`; };
   render();
   window.__dpt = { Qs, grade, isAnswered, norm, textOk };
 })();

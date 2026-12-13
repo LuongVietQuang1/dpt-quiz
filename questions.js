@@ -1,4 +1,4 @@
-/* =====================================================================
+﻿/* =====================================================================
    Ngân hàng câu hỏi — trích từ DPT_Tra.docx
    Loại câu:  single (1 đáp án) · multi (nhiều đáp án) · text (điền) · match (nối)
    - label : số câu trong file gốc
@@ -31,7 +31,7 @@
   S("Câu 8", MM, "Ví dụ nào sau đây về tính đa phương tiện trong giải trí?", ["Trò chơi", "Tin nhắn tức thời", "Trạm vận chuyển", "Học liệu"], 1, { note: "File gốc tô vàng “Tin nhắn tức thời”. Nhiều giáo trình lại coi “Trò chơi” là ví dụ giải trí — nên đối chiếu lại với bài giảng." });
   S("Câu 9", MM, "Chọn câu trả lời đúng nhất để giải thích ứng dụng của đa phương tiện ở những nơi công cộng.", ["Bảng quảng cáo kỹ thuật số - Màn hình plasma với lớp phủ tương tác cho phép tương tác cảm ứng trực tiếp", "Áp phích Plasma - Chủ yếu được sử dụng để quảng cáo, nhưng chúng cũng có thể phục vụ các mục đích dịch vụ công cộng", "Ki-ốt thông tin - Đa phương tiện sẽ có sẵn tại các thiết bị đầu cuối hoặc ki-ốt độc lập để cung cấp thông tin và trợ giúp", "Áp phích Plasma - Đa phương tiện sẽ có sẵn tại các thiết bị đầu cuối hoặc ki-ốt độc lập để cung cấp thông tin và trợ giúp"], 2);
   S("Câu 10", MM, "Video call là ứng dụng gì?", ["Virtual greeting card", "Real time conferencing", "Online movies", "Image catalogs"], 1);
-  T("Câu 11", MM, "Hình ảnh này là một _____ animation.", ["3D"], { img: "images/shrek.png" });
+  T("Câu 11", MM, "Hình ảnh này là một _____ animation.", ["3D"], { img: "images/shrek.jpg" });
   M("Câu 12", MM, "Phát biểu nào không đúng?", ["Đa phương tiện yêu cầu kết nối internet để người dùng có thể điều hướng nội dung phương tiện.", "Hoạt ảnh có thể được sử dụng như một mô phỏng của môi trường thực tế."], [0, 1], { note: "File gốc chỉ còn 2 lựa chọn và cả hai đều được tô vàng." });
   M("Câu 13", MM, "Đâu KHÔNG phải là thành phần đa phương tiện?", ["Audio", "Video", "Text", "Picture", "Movie", "Music", "Link", "PowerPoint"], [4, 5, 6, 7]);
   T("Câu 14", MM, "Thuật ngữ viết tắt nào đề cập đến việc sử dụng các công nghệ truyền thông khác nhau (đài, truyền hình, máy tính, điện thoại thông minh, phần cứng/phần mềm mạng, vệ tinh, v.v.) để định vị, lưu, gửi và chỉnh sửa thông tin?", ["ICT"]);
@@ -42,7 +42,7 @@
   S("Câu 20", MM, "Quá trình truyền thông tin từ nơi gửi tới nơi nhận có những loại thời gian nào luôn tồn tại?", ["Trễ truyền dẫn", "Trễ đóng gói", "Trễ xử lý", "Trễ thu phát"], 0);
   T("Câu 21", MM, "Phương tiện trong truyền thông di động là loại phương tiện nào? (Ghi thuật ngữ Tiếng Anh)", ["voice"]);
   M("Câu 22", TD, "Đâu là đặc điểm của các từ mã sau khi được mã hóa PCM từ một nguồn?", ["Các từ mã có chiều dài từ mã khác nhau", "Các từ mã có khoảng cách Haming khác 0", "Các từ mã thu được chỉ chứa các ký tự 0 và 1", "Các từ mã có chiều dài từ mã giống nhau", "Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau", "Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau"], [1, 2, 3, 5], { note: "Câu này xuất hiện 2 lần trong file; lần đầu chỉ tô 2 đáp án, lần sau (có tick chọn) tô 4 đáp án. Mình lấy bản 4 đáp án." });
-  S("Câu 23", MM, "Dựa vào hình này, câu nào đúng?", ["Drawing", "Image", "Illustration", "Picture"], 0, { img: "images/spongebob.png" });
+  S("Câu 23", MM, "Dựa vào hình này, câu nào đúng?", ["Drawing", "Image", "Illustration", "Picture"], 0, { img: "images/spongebob.jpg" });
   T("Câu 24", MM, "Hình ảnh này là một _____ animation.", ["3D"], { img: "images/cube.png" });
   S("Câu 25", MM, "Định dạng hình ảnh nào được sử dụng tốt nhất cho ảnh và cung cấp kích thước tệp nhỏ?", ["PNG", "GIF", "JPEG", "BMP"], 2);
   S("Câu 26", MM, "Đâu là ưu điểm của ảnh bitmap?", ["Không có nền", "Hỗ trợ trong suốt tối thiểu", "Dễ dàng chuyển đổi", "Dễ dàng mở rộng"], 2);
@@ -60,7 +60,7 @@
   S("Câu 38", MM, "Video có minh họa hiệu quả các khái niệm trừu tượng hay không?", ["Có", "Không"], 1);
   T("Câu 39", MM, "Âm thanh trong TikTok live là ............. audio.", ["analog"]);
   M("Câu 40", MM, "Chọn lý do chính để giao tiếp.", ["Để cung cấp sự yên tâm", "Để bày tỏ cảm xúc và / hoặc mối quan tâm", "Để hình thành / xây dựng các mối quan hệ", "Để làm việc hiệu quả"], [0, 1, 2, 3], { note: "Cả 4 lựa chọn đều là đáp án đúng." });
-  M("Câu 41", MM, "Những yếu tố nào tham gia vào bộ phim này?", ["Text", "Graphic", "Video", "Audio", "Animation"], [0, 1, 3, 4], { img: "images/raya.png" });
+  M("Câu 41", MM, "Những yếu tố nào tham gia vào bộ phim này?", ["Text", "Graphic", "Video", "Audio", "Animation"], [0, 1, 3, 4], { img: "images/raya.jpg" });
   S("Câu 42", MM, "Đâu là ưu điểm của ảnh vector?", ["Không có nền", "Hỗ trợ sự trong suốt tối thiểu", "Dễ dàng chuyển đổi", "Dễ dàng mở rộng"], 0, { note: "File gốc tô vàng “Không có nền”. (Nhiều tài liệu coi “Dễ dàng mở rộng” là ưu điểm của ảnh vector — nên đối chiếu lại với bài giảng.)" });
   S("Câu 43", MM, "Voice call là ứng dụng gì?", ["Virtual greeting card", "Real time conferencing", "Online movies", "Image catalogs"], 1);
   T("Câu 44", MM, "E-Book là gì?", ["Sách có sẵn dưới dạng điện tử", "Sách điện tử"]);
