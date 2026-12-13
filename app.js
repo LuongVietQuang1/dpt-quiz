@@ -67,7 +67,8 @@
   let stats = LS.get("stats", {});
   let flags = new Set(LS.get("flags", []));
   let history = LS.get("history", []);
-  let cfg = Object.assign({ scope: "all", count: 0, shuffleQ: true, shuffleO: true, practice: false, derived: true, timer: true }, LS.get("cfg", {}));
+  const sttOf = Object.fromEntries(Qs.map((q, i) => [q.id, i + 1])); // số thứ tự câu theo đúng thứ tự trong tài liệu
+  let cfg = Object.assign({ scope: "all", count: 0, from: 1, to: Qs.length, shuffleQ: true, shuffleO: true, practice: false, derived: true, timer: true }, LS.get("cfg", {}));
   cfg.count = 0; // số câu không nhớ giữa các lần mở
   let session = LS.get("session", null);
   let view = "home";
@@ -105,6 +106,7 @@
       case "mm": return p.filter((q) => q.topic === TOPICS[0]);
       case "td": return p.filter((q) => q.topic === TOPICS[1]);
       case "flag": return p.filter((q) => flags.has(q.id));
+      case "range": { const a = Math.min(cfg.from, cfg.to), b = Math.max(cfg.from, cfg.to); return p.filter((q) => sttOf[q.id] >= a && sttOf[q.id] <= b); }
       case "weak": return p.filter((q) => { const s = stats[q.id]; return s && s.w > 0 && (s.last === false || s.w > s.r); });
       case "new": return p.filter((q) => !stats[q.id]);
       default: return p;
@@ -194,8 +196,12 @@
     const total = Qs.length;
     const attempted = Object.keys(stats).length;
     const tr = Object.values(stats).reduce((a, s) => a + s.r, 0), tw = Object.values(stats).reduce((a, s) => a + s.w, 0);
+    const ra = Math.min(cfg.from, cfg.to), rb = Math.max(cfg.from, cfg.to);
+    const chips = [];
+    for (let s = 1; s <= Qs.length; s += 20) chips.push([s, Math.min(s + 19, Qs.length)]);
     const scopes = [
       ["all", "Tất cả câu hỏi"],
+      ["range", `Theo số thứ tự: câu ${ra} → ${rb}`],
       ["mm", "Chủ đề: " + TOPICS[0]],
       ["td", "Chủ đề: " + TOPICS[1]],
       ["weak", "Câu hay sai / vừa làm sai"],
@@ -222,12 +228,33 @@
         <div class="kpis"><div class="kpi"><b>${total}</b><span>câu hỏi</span></div><div class="kpi"><b>${attempted}</b><span>câu đã từng làm</span></div><div class="kpi"><b>${tr + tw ? pctOf(tr, tr + tw) + "%" : "–"}</b><span>tỉ lệ đúng tích lũy</span></div><div class="kpi"><b>${flags.size}</b><span>câu đánh dấu ★</span></div></div></section>
       ${resumeHtml}
       <div class="grid2">
-        <section class="card"><div class="field-title">1. Chọn phạm vi ôn</div><div class="radio-list">${scopes.map(([k, label]) => { const c = poolFor(k, cfg.derived).length; return `<label class="choice ${cfg.scope === k ? "on" : ""} ${c ? "" : "disabled"}"><input type="radio" name="scope" value="${k}" ${cfg.scope === k ? "checked" : ""} ${c ? "" : "disabled"}><span>${label}</span><span class="count">${c} câu</span></label>`; }).join("")}</div>
+        <section class="card"><div class="field-title">1. Chọn phạm vi ôn</div><div class="radio-list">${scopes.map(([k, label]) => { const c = poolFor(k, cfg.derived).length; return `<label class="choice ${cfg.scope === k ? "on" : ""} ${c ? "" : "disabled"}"><input type="radio" name="scope" value="${k}" ${cfg.scope === k ? "checked" : ""} ${c ? "" : "disabled"}><span class="lbl">${label}</span><span class="count">${c} câu</span></label>`; }).join("")}</div>
+          <div class="range-box"><div class="field-title">Ôn theo số thứ tự câu (1 – ${Qs.length})</div>
+            <div class="row"><span>Từ câu</span><input id="rfrom" class="num" type="number" min="1" max="${Qs.length}" value="${cfg.from}"><span>đến câu</span><input id="rto" class="num" type="number" min="1" max="${Qs.length}" value="${cfg.to}"></div>
+            <div class="row chips" style="margin-top:10px">${chips.map(([a, b]) => `<button class="tab sm ${cfg.scope === "range" && ra === a && rb === b ? "on" : ""}" data-action="range-chip" data-a="${a}" data-b="${b}">${a}–${b}</button>`).join("")}<button class="tab sm ${cfg.scope === "range" && ra === 1 && rb === Qs.length ? "on" : ""}" data-action="range-chip" data-a="1" data-b="${Qs.length}">Tất cả</button></div>
+            <div class="small muted" style="margin-top:6px">Số thứ tự hiển thị ở góc mỗi câu (thẻ “STT”) và ở trang “Xem câu hỏi”, theo đúng thứ tự trong tài liệu.</div></div>
           <div class="row" style="margin-top:14px"><label for="cnt" class="field-title" style="margin:0">Số câu</label><input id="cnt" class="num" type="number" min="0" max="${pool.length}" value="${cfg.count || ""}" placeholder="tất cả"><span class="small muted">để trống = làm hết ${pool.length} câu; nhập số nhỏ hơn để bốc ngẫu nhiên</span></div></section>
         <section class="card"><div class="field-title">2. Tùy chọn</div><div class="toggle-list">${toggles.map(([k, t, d]) => `<label class="choice ${cfg[k] ? "on" : ""}"><input type="checkbox" data-cfg="${k}" ${cfg[k] ? "checked" : ""}><span>${t}${d ? `<small>${d}</small>` : ""}</span></label>`).join("")}</div></section>
       </div>
       <div class="row"><button class="btn primary big" data-action="start" ${pool.length ? "" : "disabled"}>▶ Bắt đầu làm bài (${cfg.count && cfg.count < pool.length ? cfg.count : pool.length} câu)</button><button class="btn" data-action="study">📖 Xem lại toàn bộ câu hỏi &amp; đáp án</button></div>
     </div>`;
+  }
+
+  // cập nhật trang chủ tại chỗ (không vẽ lại, để không mất cú click vào nút Bắt đầu)
+  function refreshStart() {
+    const pool = poolFor(cfg.scope, cfg.derived).length;
+    const b = document.querySelector('[data-action="start"]');
+    if (b) { b.disabled = !pool; b.textContent = `▶ Bắt đầu làm bài (${cfg.count && cfg.count < pool ? cfg.count : pool} câu)`; }
+    document.querySelectorAll('input[name="scope"]').forEach((r) => { r.checked = r.value === cfg.scope; r.closest(".choice").classList.toggle("on", r.checked); });
+    const rc = document.querySelector('input[name="scope"][value="range"]');
+    if (rc) {
+      const ch = rc.closest(".choice"), a = Math.min(cfg.from, cfg.to), z = Math.max(cfg.from, cfg.to);
+      ch.querySelector(".lbl").textContent = `Theo số thứ tự: câu ${a} → ${z}`;
+      ch.querySelector(".count").textContent = poolFor("range", cfg.derived).length + " câu";
+      rc.disabled = false; ch.classList.remove("disabled");
+    }
+    document.querySelectorAll(".chips .tab").forEach((t) => t.classList.toggle("on", cfg.scope === "range" && +t.dataset.a === Math.min(cfg.from, cfg.to) && +t.dataset.b === Math.max(cfg.from, cfg.to)));
+    const ci = document.getElementById("cnt"); if (ci) ci.max = pool;
   }
 
   /* --------------------------------- LÀM BÀI --------------------------------- */
@@ -271,7 +298,7 @@
     }
     $app.innerHTML = `<div class="quiz">
       <section class="card">
-        <div class="qhead"><div class="row"><span class="pill">Câu ${r.cur + 1}/${total}</span>${isRetry ? `<span class="pill warn">Vòng ${r.n} · làm lại câu sai</span>` : ""}<span class="pill gray">${esc(q.topic)}</span></div>
+        <div class="qhead"><div class="row"><span class="pill">Câu ${r.cur + 1}/${total}</span>${isRetry ? `<span class="pill warn">Vòng ${r.n} · làm lại câu sai</span>` : ""}<span class="pill gray">STT ${sttOf[q.id]}</span><span class="pill gray">${esc(q.topic)}</span></div>
           <button class="star ${flags.has(q.id) ? "on" : ""}" data-action="flag" title="Đánh dấu để ôn lại (phím F)">${flags.has(q.id) ? "★" : "☆"}</button></div>
         <div class="bar"><i style="width:${pctOf(answered, total)}%"></i></div>
         <div class="qtext" style="margin-top:16px">${esc(q.q)}</div>
@@ -350,7 +377,7 @@
       const q = byId[id]; const s = statusOf(r, id); const idx = r.qids.indexOf(id) + 1;
       const hist = session.rounds.filter((x) => x.submitted && x.qids.includes(id)).map((x) => { const t = statusOf(x, id); return `<span class="pill ${t === "ok" ? "ok" : t === "bad" ? "bad" : "warn"}">Vòng ${x.n}: ${t === "ok" ? "✓ đúng" : t === "bad" ? "✗ sai" : "bỏ trống"}</span>`; }).join("");
       const canOverride = q.type === "text" && s === "bad";
-      return `<article class="card rcard ${s}"><div class="qhead"><div class="row"><span class="pill gray">#${idx}</span><span class="pill ${s === "ok" ? "ok" : s === "bad" ? "bad" : "warn"}">${s === "ok" ? "✓ Đúng" : s === "bad" ? "✗ Sai" : "Bỏ trống"}</span><span class="pill gray">${esc(q.label)}</span><span class="pill gray">${esc(q.topic)}</span>${r.overrides[id] ? `<span class="pill">tự chấm đúng</span>` : ""}</div><button class="star ${flags.has(id) ? "on" : ""}" data-action="flag-id" data-id="${id}" title="Đánh dấu để ôn lại">${flags.has(id) ? "★" : "☆"}</button></div>
+      return `<article class="card rcard ${s}"><div class="qhead"><div class="row"><span class="pill gray">#${idx}</span><span class="pill">STT ${sttOf[id]}</span><span class="pill ${s === "ok" ? "ok" : s === "bad" ? "bad" : "warn"}">${s === "ok" ? "✓ Đúng" : s === "bad" ? "✗ Sai" : "Bỏ trống"}</span><span class="pill gray">${esc(q.label)}</span><span class="pill gray">${esc(q.topic)}</span>${r.overrides[id] ? `<span class="pill">tự chấm đúng</span>` : ""}</div><button class="star ${flags.has(id) ? "on" : ""}" data-action="flag-id" data-id="${id}" title="Đánh dấu để ôn lại">${flags.has(id) ? "★" : "☆"}</button></div>
         <div class="qtext">${esc(q.q)}</div>${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="">` : ""}
         ${answerView(q, r.answers[id] === undefined ? null : r.answers[id], r.orders[id])}${noteHtml(q)}
         ${canOverride ? `<div style="margin-top:10px"><button class="btn sm" data-action="override" data-id="${id}">Mình trả lời đúng ý — tính là đúng</button></div>` : ""}
@@ -375,7 +402,7 @@
         <select class="sel-in" id="stopic" style="width:auto"><option value="all">Mọi chủ đề</option>${TOPICS.map((t) => `<option ${study.topic === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
         <label class="choice ${study.flagged ? "on" : ""}"><input type="checkbox" id="sflag" ${study.flagged ? "checked" : ""}>★ Chỉ câu đánh dấu</label>
         <label class="choice ${study.hide ? "on" : ""}"><input type="checkbox" id="shide" ${study.hide ? "checked" : ""}>Che đáp án (bấm để hiện)</label></div>
-      ${list.map((q, i) => `<article class="card rcard"><div class="qhead"><div class="row"><span class="pill gray">${esc(q.label)}</span><span class="pill gray">${esc(q.topic)}</span>${q.d ? `<span class="pill warn">đáp án tự suy ra</span>` : ""}</div><button class="star ${flags.has(q.id) ? "on" : ""}" data-action="flag-id" data-id="${q.id}">${flags.has(q.id) ? "★" : "☆"}</button></div>
+      ${list.map((q, i) => `<article class="card rcard"><div class="qhead"><div class="row"><span class="pill">STT ${sttOf[q.id]}</span><span class="pill gray">${esc(q.label)}</span><span class="pill gray">${esc(q.topic)}</span>${q.d ? `<span class="pill warn">đáp án tự suy ra</span>` : ""}</div><button class="star ${flags.has(q.id) ? "on" : ""}" data-action="flag-id" data-id="${q.id}">${flags.has(q.id) ? "★" : "☆"}</button></div>
         <div class="qtext">${esc(q.q)}</div>${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="">` : ""}
         <div class="${study.hide ? "cover" : ""}" ${study.hide ? 'data-action="reveal" title="Bấm để hiện đáp án"' : ""}>${answerView(q, undefined)}${noteHtml(q)}</div></article>`).join("") || `<div class="card empty">Không tìm thấy câu nào.</div>`}
     </div>`;
@@ -440,6 +467,7 @@
       saveStats(); saveSession(); toast("Đã tính câu này là đúng."); renderResult();
     },
     reveal(el) { el.classList.remove("cover"); el.removeAttribute("data-action"); },
+    "range-chip"(el) { cfg.from = +el.dataset.a; cfg.to = +el.dataset.b; cfg.scope = "range"; LS.set("cfg", cfg); renderHome(); },
     "practice-weak"() { cfg.scope = "weak"; cfg.count = 0; LS.set("cfg", cfg); actions.start(); },
     export() {
       const blob = new Blob([JSON.stringify({ v: 1, stats, flags: [...flags], history }, null, 2)], { type: "application/json" });
@@ -467,7 +495,15 @@
     if (view === "home") {
       if (t.name === "scope") { cfg.scope = t.value; LS.set("cfg", cfg); renderHome(); }
       else if (t.dataset.cfg) { cfg[t.dataset.cfg] = t.checked; LS.set("cfg", cfg); renderHome(); }
-      else if (t.id === "cnt") { cfg.count = Math.max(0, parseInt(t.value, 10) || 0); LS.set("cfg", cfg); const b = document.querySelector('[data-action="start"]'); const pool = poolFor(cfg.scope, cfg.derived).length; if (b) b.textContent = `▶ Bắt đầu làm bài (${cfg.count && cfg.count < pool ? cfg.count : pool} câu)`; }
+      else if (t.id === "cnt") { cfg.count = Math.max(0, parseInt(t.value, 10) || 0); LS.set("cfg", cfg); refreshStart(); }
+      else if (t.id === "rfrom" || t.id === "rto") {
+        const N = Qs.length, clamp = (v, d) => Math.min(N, Math.max(1, parseInt(v, 10) || d));
+        cfg.from = clamp(document.getElementById("rfrom").value, 1);
+        cfg.to = clamp(document.getElementById("rto").value, N);
+        if (cfg.from > cfg.to) [cfg.from, cfg.to] = [cfg.to, cfg.from];
+        document.getElementById("rfrom").value = cfg.from; document.getElementById("rto").value = cfg.to;
+        cfg.scope = "range"; LS.set("cfg", cfg); refreshStart();
+      }
     } else if (view === "quiz") {
       const r = R(); const id = r.qids[r.cur]; const q = byId[id];
       if (t.name === "o") {
