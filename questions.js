@@ -1,4 +1,4 @@
-﻿/* =====================================================================
+/* =====================================================================
    Ngân hàng câu hỏi — trích từ DPT_Tra.docx
    Loại câu:  single (1 đáp án) · multi (nhiều đáp án) · text (điền) · match (nối)
    - label : số câu trong file gốc
@@ -41,7 +41,7 @@
   T("Câu 19", MM, "Thời gian truyền một mức tín hiệu gọi là gì?", ["độ trễ", "trễ"]);
   S("Câu 20", MM, "Quá trình truyền thông tin từ nơi gửi tới nơi nhận có những loại thời gian nào luôn tồn tại?", ["Trễ truyền dẫn", "Trễ đóng gói", "Trễ xử lý", "Trễ thu phát"], 0);
   T("Câu 21", MM, "Phương tiện trong truyền thông di động là loại phương tiện nào? (Ghi thuật ngữ Tiếng Anh)", ["voice"]);
-  M("Câu 22", TD, "Đâu là đặc điểm của các từ mã sau khi được mã hóa PCM từ một nguồn?", ["Các từ mã có chiều dài từ mã khác nhau", "Các từ mã có khoảng cách Haming khác 0", "Các từ mã thu được chỉ chứa các ký tự 0 và 1", "Các từ mã có chiều dài từ mã giống nhau", "Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau", "Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau"], [1, 2, 3, 5], { note: "Câu này xuất hiện 2 lần trong file; lần đầu chỉ tô 2 đáp án, lần sau (có tick chọn) tô 4 đáp án. Mình lấy bản 4 đáp án." });
+  M("Câu 22", TD, "Đâu là đặc điểm của các từ mã sau khi được mã hóa PCM từ một nguồn?", ["Các từ mã có chiều dài từ mã khác nhau", "Các từ mã có khoảng cách Haming khác 0", "Các từ mã thu được chỉ chứa các ký tự 0 và 1", "Các từ mã có chiều dài từ mã giống nhau", "Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau", "Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau"], [2, 3]);
   S("Câu 23", MM, "Dựa vào hình này, câu nào đúng?", ["Drawing", "Image", "Illustration", "Picture"], 0, { img: "images/spongebob.jpg" });
   T("Câu 24", MM, "Hình ảnh này là một _____ animation.", ["3D"], { img: "images/cube.png" });
   S("Câu 25", MM, "Định dạng hình ảnh nào được sử dụng tốt nhất cho ảnh và cung cấp kích thước tệp nhỏ?", ["PNG", "GIF", "JPEG", "BMP"], 2);
