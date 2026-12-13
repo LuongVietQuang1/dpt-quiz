@@ -156,11 +156,17 @@
     if (q.type === "single" || q.type === "multi") {
       const chosen = !mine || a == null ? [] : q.type === "single" ? [a] : a;
       const ord = order || q.opts.map((_, i) => i);
-      return `<div class="ans-opts">${ord.map((i) => {
+      let sum = "";
+      if (mine && q.type === "multi" && chosen.length) {
+        const miss = q.ans.filter((i) => !chosen.includes(i)).length, extra = chosen.filter((i) => !q.ans.includes(i)).length;
+        if (miss || extra) sum = `<div class="small" style="margin-bottom:8px"><b>Câu nhiều đáp án phải chọn ĐỦ và ĐÚNG:</b> bạn ${miss ? `bỏ sót ${miss} đáp án` : ""}${miss && extra ? " và " : ""}${extra ? `chọn thừa ${extra} đáp án` : ""}.</div>`;
+      }
+      return sum + `<div class="ans-opts">${ord.map((i) => {
         const isR = q.ans.includes(i), isC = chosen.includes(i);
         const cls = isR ? "right" : isC ? "wrong" : "";
         const mk = isR ? "✓" : isC ? "✗" : "";
-        const tag = isC && isR ? "Bạn chọn · đúng" : isC ? "Bạn đã chọn" : isR ? "Đáp án đúng" : "";
+        const multi = q.type === "multi";
+        const tag = isC && isR ? "Bạn chọn · đúng" : isC ? (multi ? "Bạn chọn thừa" : "Bạn đã chọn") : isR ? (multi && chosen.length ? "Bạn bỏ sót" : "Đáp án đúng") : "";
         return `<div class="ao ${cls}"><span class="mk">${mk}</span><span>${esc(q.opts[i])}</span>${tag ? `<span class="tag">${tag}</span>` : ""}</div>`;
       }).join("")}</div>`;
     }
